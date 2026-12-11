@@ -18,7 +18,6 @@
     <Project Path="BigFishLibrary/BigFishLibrary.csproj" />
     <Project Path="EaLibrary/EaLibrary.csproj" />
     <Project Path="GamersGateLibrary/GamersGateLibrary.csproj" />
-    <Project Path="GooglePlayLibrary/GooglePlayLibrary.csproj" />
     <Project Path="LegacyGamesLibrary/LegacyGamesLibrary.csproj" />
     <Project Path="LoadingBayLibrary/LoadingBayLibrary.csproj" />
     <Project Path="RawgLibrary/RawgLibrary.csproj" />
@@ -55,7 +54,6 @@
     <Project Path="GamersGateLibrary.Tests/GamersGateLibrary.Tests.csproj" />
     <Project Path="GamesSizeCalculator.Tests/GamesSizeCalculator.Tests.csproj" />
     <Project Path="GiantBombMetadata.Tests/GiantBombMetadata.Tests.csproj" />
-    <Project Path="GooglePlayLibrary.Tests/GooglePlayLibrary.Tests.csproj" />
     <Project Path="LaunchBoxMetadata.Tests/LaunchBoxMetadata.Tests.csproj" />
     <Project Path="LegacyGamesLibrary.Tests/LegacyGamesLibrary.Tests.csproj" />
     <Project Path="MobyGamesMetadata.Tests/MobyGamesMetadata.Tests.csproj" />
@@ -68,5 +66,4 @@
     <Project Path="ViveportLibrary.Tests/ViveportLibrary.Tests.csproj" />
     <Project Path="XboxMetadata.Tests/XboxMetadata.Tests.csproj" />
   </Folder>
-  <Project Path="../tools/PcgwDownloader/PcgwDownloader.csproj" />
 </Solution>
