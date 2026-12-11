@@ -30,7 +30,7 @@ jobs:
 
       - name: Setup Playnite
         run: |
-          Invoke-WebRequest -Uri "https://github.com/JosefNemec/Playnite/releases/download/10.62/10.62.7z" -OutFile "$Env:GITHUB_WORKSPACE\Playnite.7z"
+          Invoke-WebRequest -Uri "https://github.com/JosefNemec/Playnite/releases/download/10.67/10.67.7z" -OutFile "$Env:GITHUB_WORKSPACE\Playnite.7z"
           & "$env:ProgramFiles\7-Zip\7z.exe" x "$env:GITHUB_WORKSPACE\Playnite.7z" "-o$env:GITHUB_WORKSPACE\Playnite"
 
       - name: Copy Playnite Emulation directory to ExtraEmulatorProfiles
@@ -77,7 +77,7 @@ jobs:
           }
 
       - name: New release
-        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         if: "steps.projectselection.outputs.newrelease == 'True'"
         with:
           draft: false
