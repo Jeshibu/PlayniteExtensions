@@ -33,8 +33,7 @@ public interface IEaWebsite
 
 public class EaWebsite(IWebViewFactory webViewFactory, IWebDownloader downloader) : IEaWebsite
 {
-    private const string HomeUrl = "https://www.ea.com/";
-    private const string LoginUrl = "https://www.ea.com/login";
+    private const string AccountInfoUrl = "https://myaccount.ea.com/am/ui/account-information";
     private const string DealsUrl = "https://www.ea.com/sales/deals";
     private const string TokenInterceptBaseUrl = "https://drop-api.ea.com/";
     private const string GraphQlBaseUrl = "https://service-aggregation-layer.juno.ea.com/graphql";
@@ -48,24 +47,24 @@ public class EaWebsite(IWebViewFactory webViewFactory, IWebDownloader downloader
         var success = false;
         using var webView = webViewFactory.CreateView(500, 700, Color.FromRgb(29, 32, 51));
         webView.DeleteDomainCookiesRegex(@".*\.ea\.com");
-        webView.Navigate(LoginUrl);
+        webView.Navigate(AccountInfoUrl);
+
+        webView.LoadingChanged += OnLoadingChanged;
+        webView.OpenDialog(); //blocks until the dialog closes
+        webView.LoadingChanged -= OnLoadingChanged;
+        return success;
 
         void OnLoadingChanged(object _, WebViewLoadingChangedEventArgs args)
         {
             if (args.IsLoading) return;
 
             var url = webView.GetCurrentAddress();
-            if (url == HomeUrl)
+            if (url == AccountInfoUrl)
             {
                 success = true;
                 webView.Close();
             }
         }
-
-        webView.LoadingChanged += OnLoadingChanged;
-        webView.OpenDialog(); //blocks until the dialog closes
-        webView.LoadingChanged -= OnLoadingChanged;
-        return success;
     }
 
     public bool IsAuthenticated() => GetAuthToken() != null;

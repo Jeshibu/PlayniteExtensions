@@ -62,3 +62,9 @@ Packages:
     PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/ea3.2.3/EaLibrary_3_2_3.pext
     Changelog:
       - "Fixed broken authentication and game import"
+  - Version: '3.2.4'
+    RequiredApiVersion: '6.13.0'
+    ReleaseDate: 2026-12-11
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/ea3.2.4/EaLibrary_3_2_4.pext
+    Changelog:
+      - "Updated login procedure to account for EA website login changes"
