@@ -27,7 +27,7 @@ public class IgnIdUtility() : SimpleWebsiteIdUtility("https://www.ign.com/games/
 
 public class HltbIdUtility() : SimpleWebsiteIdUtility("https://howlongtobeat.com/game/", ExternalDatabase.HowLongToBeat)
 {
-    private Regex oldUrlFormatRegex = new(@"^https://howlongtobeat\.com/game\?id=(?<id>[0-9]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private readonly Regex oldUrlFormatRegex = new(@"^https://howlongtobeat\.com/game\?id=(?<id>[0-9]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public override DbId GetIdFromUrl(string url)
     {

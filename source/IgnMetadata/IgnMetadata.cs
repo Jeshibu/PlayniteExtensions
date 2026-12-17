@@ -11,10 +11,9 @@ using System.Linq;
 
 namespace IgnMetadata;
 
+// ReSharper disable once ClassNeverInstantiated.Global
 public class IgnMetadata : MetadataPlugin
 {
-    private static readonly ILogger logger = LogManager.GetLogger();
-
     private readonly IPlatformUtility platformUtility;
     private IWebDownloader Downloader => field ??= new WebDownloader { Accept = "*/*" };
     private bool HowLongToBeatIsInstalled { get; set; }
@@ -70,10 +69,8 @@ public class IgnMetadata : MetadataPlugin
             yield break;
 
         var writer = new HltbDataWriter(PlayniteApi.Paths.ExtensionsDataPath);
-        if (!args.Games.Any(writer.HasNoHltbData))
-            yield break;
-
-        yield return new() { MenuSection = "HowLongToBeat", Description = "Set data from IGN", Action = x => ImportHowLongToBeatData(x.Games, showResultDialog: true) };
+        if (args.Games.Any(writer.HasNoHltbData))
+            yield return new() { MenuSection = "HowLongToBeat", Description = "Set data from IGN", Action = x => ImportHowLongToBeatData(x.Games, showResultDialog: true) };
     }
 
     private void ImportHowLongToBeatData(List<Game> games, bool showResultDialog)
