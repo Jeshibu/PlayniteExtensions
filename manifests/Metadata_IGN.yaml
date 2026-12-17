@@ -97,3 +97,9 @@ Packages:
     PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/ign0.6.1/IgnMetadata_0_6_1.pext
     Changelog:
       - "Fixed broken API call"
+  - Version: '0.6.2'
+    RequiredApiVersion: '6.4.0'
+    ReleaseDate: '2026-12-17'
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/ign0.6.2/IgnMetadata_0_6_2.pext
+    Changelog:
+      - "Updated HowLongToBeat data download process to deal with website changes"

@@ -1,17 +1,16 @@
 using AngleSharp.Parser.Html;
 using IgnMetadata.HowLongToBeat.Models;
 using PlayniteExtensions.Common;
-using System;
 using System.Linq;
 
 namespace IgnMetadata.HowLongToBeat;
 
-public class IgnScraper(IWebDownloader downloader)
+public class IgnScraper(IWebViewWrapper webView)
 {
     public IgnHltbDataModel GetHltbData(string ignGameUrl)
     {
-        var response = downloader.DownloadString(ignGameUrl);
-        var doc = new HtmlParser().Parse(response.ResponseContent);
+        var response = webView.DownloadPageSource(ignGameUrl);
+        var doc = new HtmlParser().Parse(response.Content);
 
         var hltbElement = doc.QuerySelector(".hl2b-box");
         var platformElements = doc.QuerySelectorAll("[data-cy=platforms-info] [data-cy=platforms-container] > a[href][title]");

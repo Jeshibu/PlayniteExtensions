@@ -75,7 +75,8 @@ public class IgnMetadata : MetadataPlugin
 
     private void ImportHowLongToBeatData(List<Game> games, bool showResultDialog)
     {
-        var setter = new MassHltbDataSetter(PlayniteApi, Downloader, showResultDialog);
+        using var webView = new OffScreenWebViewWrapper(PlayniteApi);
+        var setter = new MassHltbDataSetter(PlayniteApi, Downloader, webView, showResultDialog);
         setter.SetHltbData(games);
     }
 }

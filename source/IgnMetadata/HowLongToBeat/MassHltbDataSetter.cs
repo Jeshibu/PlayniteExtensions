@@ -7,12 +7,12 @@ using System.Linq;
 
 namespace IgnMetadata.HowLongToBeat;
 
-public class MassHltbDataSetter(IPlayniteAPI playniteApi, IWebDownloader downloader, bool showResultDialog = true)
+public class MassHltbDataSetter(IPlayniteAPI playniteApi, IWebDownloader downloader, IWebViewWrapper webView, bool showResultDialog = true)
 {
     private readonly ILogger _logger = LogManager.GetLogger();
     private readonly PlatformUtility _platformUtility = new(playniteApi);
     private readonly HltbDataWriter _hltbDataWriter = new(playniteApi.Paths.ExtensionsDataPath);
-    private readonly IgnScraper _ignScraper = new(downloader);
+    private readonly IgnScraper _ignScraper = new(webView);
     private readonly IgnIdUtility _ignIdUtility = new();
     private readonly HltbIdUtility _hltbIdUtility = new();
     private IgnGameSearchProvider GameSearchProvider => field ??= new(new(downloader), _platformUtility);
