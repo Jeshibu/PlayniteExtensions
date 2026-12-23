@@ -5,7 +5,7 @@
   <ItemGroup>
     <PackageReference Include="RateLimiter" Version="2.2.0" />
     <Reference Include="Microsoft.VisualBasic" />
-    <PackageReference Include="AngleSharp" Version="0.9.9" />
+    <PackageReference Include="AngleSharp" Version="0.9.9" NoWarn="NU1902" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="PlayniteSDK" Version="6.11.0" />
     <Reference Include="System.Net.Http" />

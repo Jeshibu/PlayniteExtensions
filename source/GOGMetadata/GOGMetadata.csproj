@@ -3,7 +3,7 @@
     <Version>0.3</Version>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AngleSharp" Version="0.9.9" />
+    <PackageReference Include="AngleSharp" Version="0.9.9" NoWarn="NU1902" />
     <PackageReference Include="gong-wpf-dragdrop" Version="2.4.1" />
     <PackageReference Include="Newtonsoft.Json" Version="10.0.3" NoWarn="NU1903" />
     <PackageReference Include="PlayniteSDK" Version="6.9.0" />
