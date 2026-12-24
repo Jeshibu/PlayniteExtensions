@@ -53,21 +53,21 @@ public class GamesSizeCalculator : MetadataPlugin
     {
         get
         {
-            if (steamApiClient != null)
+            if (steamApiClient == null)
+                return steamApiClient ??= new();
+
+            var timeSinceLastUse = DateTime.Now - steamApiClient.LastUsed;
+            if (timeSinceLastUse.TotalSeconds > 60)
             {
-                var timeSinceLastUse = DateTime.Now - steamApiClient.LastUsed;
-                if (timeSinceLastUse.TotalSeconds > 60)
+                try
                 {
-                    try
-                    {
-                        steamApiClient.Dispose();
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.Error(ex, "Error disposing of SteamApiClient");
-                    }
-                    steamApiClient = null;
+                    steamApiClient.Dispose();
                 }
+                catch (Exception ex)
+                {
+                    logger.Error(ex, "Error disposing of SteamApiClient");
+                }
+                steamApiClient = null;
             }
 
             return steamApiClient ??= new();

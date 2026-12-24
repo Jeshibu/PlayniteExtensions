@@ -250,3 +250,9 @@ Packages:
     PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2025-11-18/GamesSizeCalculator_1_32.pext
     Changelog:
       - 'Fixed failure to download Steam app list'
+  - Version: '1.32.1'
+    RequiredApiVersion: '6.4.0'
+    ReleaseDate: 2026-12-24
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2026-12-24/GamesSizeCalculator_1_32_1.pext
+    Changelog:
+      - 'Fixed plugin failing to load after Steam plugin update'

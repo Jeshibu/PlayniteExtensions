@@ -4,7 +4,6 @@ using GamesSizeCalculator.Steam.Services;
 using Playnite.SDK;
 using Playnite.SDK.Models;
 using SteamKit2;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,19 +14,16 @@ namespace GamesSizeCalculator.Steam;
 public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtility steamAppIdUtility, GamesSizeCalculatorSettings settings) : ISizeCalculator
 {
     private readonly ILogger logger = LogManager.GetLogger();
-    public ISteamApiClient SteamApiClient { get; } = steamApiClient;
-    public ISteamAppIdUtility SteamAppIdUtility { get; } = steamAppIdUtility;
-    public GamesSizeCalculatorSettings Settings { get; } = settings;
-    public string ServiceName { get; } = "Steam";
+    public string ServiceName => "Steam";
 
     public async Task<ulong?> GetInstallSizeAsync(Game game)
     {
-        if (!Common.Steam.Steam.IsGameSteamGame(game) && !Settings.GetSizeFromSteamNonSteamGames)
+        if (!Common.Steam.Steam.IsGameSteamGame(game) && !settings.GetSizeFromSteamNonSteamGames)
         {
             return null;
         }
 
-        var appIdStr = SteamAppIdUtility.GetSteamGameId(game);
+        var appIdStr = steamAppIdUtility.GetSteamGameId(game);
         if (!uint.TryParse(appIdStr, out uint appId))
         {
             return null;
@@ -48,12 +44,12 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
 
         IEnumerable<DepotInfo> filteredDepots = depotData;
 
-        if (!Settings.IncludeDlcInSteamCalculation)
+        if (!settings.IncludeDlcInSteamCalculation)
         {
             filteredDepots = filteredDepots.Where(d => !d.IsDLC);
         }
 
-        if (!Settings.IncludeOptionalInSteamCalculation && !depotData.All(d => d.Optional)) //If everything is optional, don't filter out optional depots
+        if (!settings.IncludeOptionalInSteamCalculation && !depotData.All(d => d.Optional)) //If everything is optional, don't filter out optional depots
         {
             filteredDepots = filteredDepots.Where(d => !d.Optional);
         }
@@ -70,7 +66,9 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
     private void RemoveRegionalDepots(ref List<DepotInfo> allDepots)
     {
         var parsedDepots = allDepots.Select(ParseDepotName).ToList();
-        var blacklistedDepots = parsedDepots.Where(d => Settings.DepotRegionWordsBlacklist.Contains(d.RegionWord, StringComparer.InvariantCultureIgnoreCase)).OrderBy(d => d.Depot.FileSize).ToList();
+        var blacklistedDepots = parsedDepots
+                                .Where(d => settings.DepotRegionWordsBlacklist.Contains(d.RegionWord, System.StringComparer.InvariantCultureIgnoreCase))
+                                .OrderBy(d => d.Depot.FileSize).ToList();
         foreach (var d in blacklistedDepots)
         {
             if (allDepots.Count(x => !x.IsDLC) == 1 && !d.Depot.IsDLC)
@@ -85,7 +83,7 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
         foreach (var group in grouped)
         {
             var key = group.Key;
-            var orderedDepots = group.OrderBy(d => d.Depot.Optional).ThenBy(d => d.RegionWord == null ? -2 : Settings.DepotRegionWords.IndexOf(d.RegionWord)).ToList();
+            var orderedDepots = group.OrderBy(d => d.Depot.Optional).ThenBy(d => d.RegionWord == null ? -2 : settings.DepotRegionWords.IndexOf(d.RegionWord)).ToList();
             if (orderedDepots.Count == 1 || string.IsNullOrWhiteSpace(key))
                 continue;
 
@@ -114,7 +112,7 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
     private DepotGroupingInfo ParseDepotName(DepotInfo depot)
     {
         var baseName = RemoveRegionWords(depot.Name, out string regionWord);
-        int rank = string.IsNullOrWhiteSpace(regionWord) ? -2 : Settings.DepotRegionWords.IndexOf(regionWord);
+        int rank = string.IsNullOrWhiteSpace(regionWord) ? -2 : settings.DepotRegionWords.IndexOf(regionWord);
         return new DepotGroupingInfo { BaseName = baseName, RegionWord = regionWord, Depot = depot, Rank = rank };
     }
 
@@ -126,7 +124,7 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
             return string.Empty;
         }
 
-        var words = str.Split([' ', '_', '-'], StringSplitOptions.RemoveEmptyEntries);
+        var words = str.Split([' ', '_', '-'], System.StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
             regionalWord = string.Empty;
@@ -135,7 +133,7 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
 
         var wordsStack = new Stack<string>(words);
         var lastWord = wordsStack.Pop();
-        if (new[] { "content", "depot" }.Contains(lastWord, StringComparer.InvariantCultureIgnoreCase))
+        if (new[] { "content", "depot" }.Contains(lastWord, System.StringComparer.InvariantCultureIgnoreCase))
         {
             if (wordsStack.Count == 0)
             {
@@ -146,8 +144,8 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
             lastWord = wordsStack.Pop();
         }
 
-        if (Settings.DepotRegionWords.Contains(lastWord, StringComparer.InvariantCultureIgnoreCase)
-            || Settings.DepotRegionWordsBlacklist.Contains(lastWord, StringComparer.InvariantCultureIgnoreCase))
+        if (settings.DepotRegionWords.Contains(lastWord, System.StringComparer.InvariantCultureIgnoreCase)
+            || settings.DepotRegionWordsBlacklist.Contains(lastWord, System.StringComparer.InvariantCultureIgnoreCase))
         {
             regionalWord = lastWord.ToLowerInvariant();
             var baseStringWords = new string[wordsStack.Count];
@@ -176,8 +174,8 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
         }
 
         var lastWord = str.Substring(i + 1);
-        if (lastWord.Equals("content", StringComparison.InvariantCultureIgnoreCase)
-            || lastWord.Equals("depot", StringComparison.InvariantCultureIgnoreCase))
+        if (lastWord.Equals("content", System.StringComparison.InvariantCultureIgnoreCase)
+            || lastWord.Equals("depot", System.StringComparison.InvariantCultureIgnoreCase))
         {
             string retryStr = str.Remove(i).Trim();
             return GetLastWord(retryStr);
@@ -190,7 +188,7 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
 
     private async Task<List<DepotInfo>> GetRelevantDepots(uint appId)
     {
-        var productInfo = await SteamApiClient.GetProductInfo(appId);
+        var productInfo = await steamApiClient.GetProductInfo(appId);
         var depots = GetKeyValueNode(productInfo, "depots");
         if (depots == null || depots == KeyValue.Invalid)
         {
@@ -219,14 +217,14 @@ public class SteamSizeCalculator(ISteamApiClient steamApiClient, ISteamAppIdUtil
             }
 
             var language = GetValue(depot, "config", "language");
-            if (!language.IsNullOrEmpty() && !"english".Equals(language, StringComparison.InvariantCultureIgnoreCase))
+            if (!language.IsNullOrEmpty() && !"english".Equals(language, System.StringComparison.InvariantCultureIgnoreCase))
             {
                 logger.Debug($"Skipping depot \"{name}\" because its language is \"{language}\"");
                 continue;
             }
 
             var oslist = GetValue(depot, "config", "oslist");
-            if (!oslist.IsNullOrEmpty() && !oslist.Contains("windows", StringComparison.InvariantCultureIgnoreCase))
+            if (!oslist.IsNullOrEmpty() && !oslist.Contains("windows", System.StringComparison.InvariantCultureIgnoreCase))
             {
                 logger.Debug($"Skipping depot \"{name}\" because its OS list is \"{oslist}\"");
                 continue;
