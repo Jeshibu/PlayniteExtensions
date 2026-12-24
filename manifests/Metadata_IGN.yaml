@@ -103,3 +103,9 @@ Packages:
     PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/ign0.6.2/IgnMetadata_0_6_2.pext
     Changelog:
       - "Updated HowLongToBeat data download process to deal with website changes"
+  - Version: '0.6.3'
+    RequiredApiVersion: '6.4.0'
+    ReleaseDate: '2026-12-24'
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2026-12-24/IgnMetadata_0_6_2.pext
+    Changelog:
+      - "Fixed HowLongToBeat data download process sometimes assigning wrong data when running in batches"

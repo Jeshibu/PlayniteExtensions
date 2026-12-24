@@ -15,8 +15,11 @@ public class HltbDataWriter(string pluginDataFolderRoot)
     public bool HasHltbData(Game game) => File.Exists(GetFilePath(game.Id));
     public bool HasNoHltbData(Game game) => !HasHltbData(game);
 
-    public bool WriteHltbData(GameHowLongToBeat data)
+    private bool WriteHltbData(GameHowLongToBeat data)
     {
+        if (data == null)
+            return false;
+
         if (!data.Items.Any(i => i.GameHltbData.MainStoryClassic > 0 || i.GameHltbData.MainExtraClassic > 0 || i.GameHltbData.CompletionistClassic > 0))
             return false;
 
@@ -30,6 +33,9 @@ public class HltbDataWriter(string pluginDataFolderRoot)
 
     private static GameHowLongToBeat Convert(IgnHltbDataModel data, Game game)
     {
+        if (data == null || game == null)
+            return null;
+
         var hltbIdUtility = new HltbIdUtility();
 
         var timeData = new HltbData

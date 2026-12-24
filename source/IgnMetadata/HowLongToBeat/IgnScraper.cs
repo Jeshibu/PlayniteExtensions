@@ -9,8 +9,11 @@ public class IgnScraper(IWebViewWrapper webView)
 {
     public IgnHltbDataModel GetHltbData(string ignGameUrl)
     {
-        var response = webView.DownloadPageSource(ignGameUrl);
-        var doc = new HtmlParser().Parse(response.Content);
+        var pageSource = GetPageSource(ignGameUrl);
+        if (pageSource == null)
+            return null;
+
+        var doc = new HtmlParser().Parse(pageSource);
 
         var hltbElement = doc.QuerySelector(".hl2b-box");
         var platformElements = doc.QuerySelectorAll("[data-cy=platforms-info] [data-cy=platforms-container] > a[href][title]");
@@ -32,5 +35,17 @@ public class IgnScraper(IWebViewWrapper webView)
             string hoursString = hltbElement?.QuerySelector($"[data-cy={dataCyValue}] > h4")?.TextContent;
             return int.TryParse(hoursString?.TrimEnd([" hrs", " hr"]), out int hours) ? hours : 0;
         }
+    }
+
+    private string GetPageSource(string ignGameUrl)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            var result = webView.DownloadPageSource(ignGameUrl);
+            if (result.Url == ignGameUrl)
+                return result.Content;
+        }
+
+        return null;
     }
 }
