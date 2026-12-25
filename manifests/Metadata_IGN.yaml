@@ -106,6 +106,6 @@ Packages:
   - Version: '0.6.3'
     RequiredApiVersion: '6.4.0'
     ReleaseDate: '2026-12-24'
-    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2026-12-24/IgnMetadata_0_6_2.pext
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2026-12-24/IgnMetadata_0_6_3.pext
     Changelog:
       - "Fixed HowLongToBeat data download process sometimes assigning wrong data when running in batches"
