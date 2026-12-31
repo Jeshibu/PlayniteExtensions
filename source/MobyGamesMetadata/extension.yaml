@@ -1,7 +1,7 @@
 ﻿Id: MobyGamesMetadata
 Name: MobyGames Metadata Provider
 Author: Jeshibu
-Version: '0.8'
+Version: '0.9'
 Module: MobyGamesMetadata.dll
 Type: MetadataProvider
 Icon: icon.png

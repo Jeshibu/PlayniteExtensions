@@ -207,7 +207,7 @@ public class MobyGamesHelper(IPlatformUtility platformUtility) : MobyGamesIdUtil
     {
         if (!groupName.EndsWith("TV series", StringComparison.InvariantCultureIgnoreCase)
                 && !groupName.StartsWith("Automobile: ", StringComparison.InvariantCultureIgnoreCase)
-                && TrimEnd(groupName, out processedGroupName, " series", " licensees", " franchise"))
+                && TrimEnd(groupName, out processedGroupName, " series", " licensees", " franchise", " universe"))
             return PropertyImportTarget.Series;
 
         if (TrimStart(groupName, out processedGroupName, "Genre: "))

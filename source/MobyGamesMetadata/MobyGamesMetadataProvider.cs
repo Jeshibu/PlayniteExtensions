@@ -41,7 +41,7 @@ public class MobyGamesMetadataProvider(MetadataRequestOptions options, MobyGames
 
     public override void Dispose()
     {
-        if (dataSource is IDisposable disposableDataSource)
+        if (DataSource is IDisposable disposableDataSource)
             disposableDataSource.Dispose();
 
         base.Dispose();

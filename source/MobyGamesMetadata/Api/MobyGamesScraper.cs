@@ -3,6 +3,7 @@ using AngleSharp.Parser.Html;
 using Barnite.Scrapers;
 using MobyGamesMetadata.Api.V2;
 using Playnite.SDK;
+using Playnite.SDK.Events;
 using Playnite.SDK.Models;
 using PlayniteExtensions.Common;
 using PlayniteExtensions.Metadata.Common;
@@ -14,11 +15,26 @@ using System.Threading;
 
 namespace MobyGamesMetadata.Api;
 
-public class MobyGamesScraper(IPlatformUtility platformUtility, IWebViewFactory webViewFactory) : IDisposable
+public class MobyGamesScraper : IDisposable
 {
-    private IWebView _webView;
-    private IWebView WebView => _webView ??= webViewFactory.CreateOffscreenView();
+    private IWebView WebView { get; set; }
     private readonly MobyGamesIdUtility _mobyGamesIdUtility = new();
+    private readonly IPlatformUtility platformUtility;
+    private string _lastLoadedUrl = null;
+
+    public MobyGamesScraper(IPlatformUtility platformUtility, IWebViewFactory webViewFactory)
+    {
+        this.platformUtility = platformUtility;
+        WebView = webViewFactory.CreateOffscreenView();
+        WebView.LoadingChanged += WebViewOnLoadingChanged;
+    }
+
+    private void WebViewOnLoadingChanged(object sender, WebViewLoadingChangedEventArgs e)
+    {
+        if (e.IsLoading) return;
+
+        _lastLoadedUrl = WebView.GetCurrentAddress();
+    }
 
     private static string GetSearchUrl(string query, string objectType)
     {
@@ -201,8 +217,8 @@ public class MobyGamesScraper(IPlatformUtility platformUtility, IWebViewFactory 
 
     public void Dispose()
     {
-        _webView?.Dispose();
-        _webView = null;
+        WebView?.Dispose();
+        WebView = null;
     }
 
     ~MobyGamesScraper()

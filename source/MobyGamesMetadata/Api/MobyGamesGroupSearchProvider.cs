@@ -3,13 +3,14 @@ using Playnite.SDK;
 using Playnite.SDK.Models;
 using PlayniteExtensions.Common;
 using PlayniteExtensions.Metadata.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
 namespace MobyGamesMetadata.Api;
 
-public class MobyGamesGroupSearchProvider(MobyGamesApiClient apiClient, MobyGamesScraper scraper, MobyGamesMetadataSettings settings, IPlatformUtility platformUtility)
+public class MobyGamesGroupSearchProvider(MobyGamesGroupManager groupManager, MobyGamesApiClient apiClient, MobyGamesScraper scraper, MobyGamesMetadataSettings settings, IPlatformUtility platformUtility)
     : BaseAggregateMobyGamesDataCollector(apiClient, scraper, settings, platformUtility), IBulkPropertyImportDataSource<SearchResult>
 {
     public IEnumerable<GameDetails> GetDetails(SearchResult searchResult, GlobalProgressActionArgs progressArgs = null, Game searchGame = null)
@@ -28,6 +29,13 @@ public class MobyGamesGroupSearchProvider(MobyGamesApiClient apiClient, MobyGame
 
     IEnumerable<SearchResult> ISearchableDataSource<SearchResult>.Search(string query, CancellationToken cancellationToken)
     {
+        if (Settings.DataSource.HasFlag(DataSource.Api))
+        {
+            var groups = groupManager.GetCachedGroups();
+            var filteredGroups = groups.Where(g => g.group_name.Contains(query, StringComparison.InvariantCultureIgnoreCase));
+            return filteredGroups.Select(g => new SearchResult { Id = g.group_id, Name = g.group_name, Description = g.group_description });
+        }
+
         if (Settings.DataSource.HasFlag(DataSource.Scraping))
             return Scraper.GetGroupSearchResults(query);
 

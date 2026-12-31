@@ -141,3 +141,9 @@ Packages:
     PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/2026-03-13/MobyGamesMetadata_0_8.pext
     Changelog:
       - "Added bulk genre/group import column to show what games matched your games, and how."
+  - Version: '0.9'
+    RequiredApiVersion: '6.9.0'
+    ReleaseDate: 2026-12-31
+    PackageUrl: https://github.com/Jeshibu/PlayniteExtensions/releases/download/mobygames0.9/MobyGamesMetadata_0_9.pext
+    Changelog:
+      - "Added bulk group import with local cache of groups to search"

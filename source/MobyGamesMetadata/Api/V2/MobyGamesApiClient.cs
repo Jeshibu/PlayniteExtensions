@@ -11,19 +11,21 @@ using System.Threading;
 
 namespace MobyGamesMetadata.Api.V2;
 
-public class MobyGamesApiClient
+public class MobyGamesApiClient: IDisposable
 {
     private const string BaseUrl = "https://api.mobygames.com/v2/";
     private readonly ExecuteRestRequest restHandlerOverride;
     private readonly string apiKey;
     private readonly RestClient restClient;
     private readonly ILogger logger = LogManager.GetLogger();
+    public const int GroupPageSize = 10;
     public delegate RestResponse ExecuteRestRequest(RestRequest request, CancellationToken cancellationToken = default);
+    public static int RequestDelaySeconds => 5;
 
     public MobyGamesApiClient(string apiKey)
     {
         this.apiKey = apiKey;
-        var limiter = TimeLimiter.GetFromMaxCountByInterval(1, TimeSpan.FromSeconds(5)).AsDelegatingHandler();
+        var limiter = TimeLimiter.GetFromMaxCountByInterval(1, TimeSpan.FromSeconds(RequestDelaySeconds)).AsDelegatingHandler();
         restClient = new RestClient(new HttpClient(limiter), new RestClientOptions(BaseUrl), disposeHttpClient: true)
             .AddDefaultQueryParameter("api_key", apiKey);
     }
@@ -32,6 +34,19 @@ public class MobyGamesApiClient
     {
         this.restHandlerOverride = restHandlerOverride;
         apiKey = "something";
+    }
+
+    public void Dispose() => restClient?.Dispose();
+
+    public List<GameGroup> GetGameGroupsPage(int offset, CancellationToken cancellationToken = default)
+    {
+        var request = new RestRequest("groups")
+                      .AddQueryParameter("limit", GroupPageSize)
+                      .AddQueryParameter("offset", offset);
+
+        var result = ExecuteWithRetries<GameGroupsResult>(request, cancellationToken, 3);
+
+        return result.groups;
     }
 
     public IEnumerable<MobyGame> SearchGames(string searchString, CancellationToken cancellationToken = default)
@@ -93,6 +108,27 @@ public class MobyGamesApiClient
 
             offset += response.Count;
         } while (response?.Count == limit);
+    }
+
+    private T ExecuteWithRetries<T>(RestRequest request, CancellationToken cancellationToken = default, int retries = 2)
+    {
+        for (int i = 0; i < retries; i++)
+        {
+            if (cancellationToken.IsCancellationRequested)
+                break;
+
+            try
+            {
+                return Execute<T>(request, out _, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, $"Error requesting {request?.Resource}");
+                if (retries == i - 1)
+                    throw;
+            }
+        }
+        throw new($"Failed to fetch response within {retries} tries or canceled");
     }
 
     private T Execute<T>(RestRequest request, CancellationToken cancellationToken = default)

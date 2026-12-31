@@ -123,3 +123,15 @@ public class GamePlatform
     public string name { get; set; }
     public string release_date { get; set; }
 }
+
+public class GameGroup
+{
+    public string group_description { get; set; }
+    public int group_id { get; set; }
+    public string group_name { get; set; }
+}
+
+public class GameGroupsResult
+{
+    public List<GameGroup> groups { get; set; }
+}

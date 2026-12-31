@@ -125,10 +125,10 @@ public class MobyGamesMetadata : MetadataPlugin
 
         var chosenOption = settings.Settings.DataSource switch
         {
-            DataSource.Api => genreOption,
             DataSource.Scraping => groupOption,
-            DataSource.ApiAndScraping => PlayniteApi.Dialogs.ShowMessage("Assign one of the following to all your matching games:", "Bulk property import",
-                                                                         System.Windows.MessageBoxImage.Question, [genreOption, groupOption, cancelOption]),
+            DataSource.Api or DataSource.ApiAndScraping
+                => PlayniteApi.Dialogs.ShowMessage("Assign one of the following to all your matching games:", "Bulk property import",
+                                                    System.Windows.MessageBoxImage.Question, [genreOption, groupOption, cancelOption]),
             _ => null
         };
         if (chosenOption == null || chosenOption == cancelOption) return;
@@ -137,7 +137,12 @@ public class MobyGamesMetadata : MetadataPlugin
         var scraper = new MobyGamesScraper(platformUtility, PlayniteApi.WebViews);
         if (chosenOption == groupOption)
         {
-            var searchProvider = new MobyGamesGroupSearchProvider(ApiClient, scraper, settings.Settings, platformUtility);
+            var groupManager = new MobyGamesGroupManager(this, PlayniteApi, ApiClient);
+
+            if (settings.Settings.DataSource.HasFlag(DataSource.Api))
+                groupManager.PromptGroupCacheRefresh();
+
+            var searchProvider = new MobyGamesGroupSearchProvider(groupManager, ApiClient, scraper, settings.Settings, platformUtility);
             var extra = new MobyGamesBulkGroupAssigner(PlayniteApi, searchProvider, platformUtility, settings.Settings.MaxDegreeOfParallelism);
             extra.ImportGameProperty();
         }

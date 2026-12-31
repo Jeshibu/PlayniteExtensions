@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.8</Version>
+    <Version>0.9</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="0.9.9" NoWarn="NU1902" />
@@ -31,7 +31,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="extension.yaml" CopyToOutputDirectory="Always" />
-    <None Include="genres.json" CopyToOutputDirectory="Always" />
+    <None Include="*.json" CopyToOutputDirectory="Always" />
     <None Include="icon.png" CopyToOutputDirectory="Always" />
   </ItemGroup>
   <ItemGroup>
